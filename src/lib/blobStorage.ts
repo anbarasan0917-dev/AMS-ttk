@@ -7,7 +7,7 @@ import { put, del } from "@vercel/blob";
  * consumers (background-image <url()>, <img src>).
  */
 export async function uploadImage(
-  folder: "backgrounds" | "avatars",
+  folder: "backgrounds" | "avatars" | "members",
   filename: string,
   buffer: Buffer,
   contentType: string

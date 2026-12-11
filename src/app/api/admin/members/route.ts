@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/session";
 import { createMemberSchema } from "@/lib/validation";
-import { handleApiError } from "@/lib/apiHelpers";
+import { handleApiError, KnownApiError } from "@/lib/apiHelpers";
 import { recordAuditLog } from "@/lib/audit";
+import { ALLOWED_IMAGE_MIME_TO_EXT, matchesImageSignature } from "@/lib/imageUpload";
+import { uploadImage } from "@/lib/blobStorage";
+
+const MAX_SIZE = Number(process.env.MAX_UPLOAD_SIZE_BYTES ?? 5 * 1024 * 1024);
+
+function formString(value: FormDataEntryValue | null): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,14 +46,37 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const session = await requireAdminSession();
-    const body = await request.json();
-    const data = createMemberSchema.parse(body);
+    const formData = await request.formData();
+    const data = createMemberSchema.parse({
+      memberName: formString(formData.get("memberName")) ?? "",
+      phoneNumber: formString(formData.get("phoneNumber")),
+      description: formString(formData.get("description")),
+    });
+
+    let profileImage: string | null = null;
+    const file = formData.get("file");
+    if (file instanceof File && file.size > 0) {
+      if (file.size > MAX_SIZE) {
+        throw new KnownApiError(`Image exceeds the maximum allowed size of ${Math.round(MAX_SIZE / 1024 / 1024)}MB`, 400);
+      }
+      const ext = ALLOWED_IMAGE_MIME_TO_EXT[file.type];
+      if (!ext) {
+        throw new KnownApiError("Unsupported image type. Use JPEG, PNG or WebP.", 400);
+      }
+      const buffer = Buffer.from(await file.arrayBuffer());
+      if (!matchesImageSignature(buffer, file.type)) {
+        throw new KnownApiError("The file content does not match a valid image of the declared type.", 400);
+      }
+      const filename = `${crypto.randomUUID()}.${ext}`;
+      profileImage = await uploadImage("members", filename, buffer, file.type);
+    }
 
     const member = await prisma.member.create({
       data: {
         memberName: data.memberName,
         phoneNumber: data.phoneNumber || null,
         description: data.description || null,
+        profileImage,
       },
     });
 

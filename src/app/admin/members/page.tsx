@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
-import { Plus, Search, Pencil, Eye, Power } from "lucide-react";
-import { fetcher, postJson, ApiError } from "@/lib/fetcher";
+import { Plus, Search, Pencil, Eye, Power, UserCircle, Camera, Trash2 } from "lucide-react";
+import { fetcher, postForm, ApiError } from "@/lib/fetcher";
 import { formatINR } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -13,11 +13,15 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "@/components/ui/formStyles";
 import { TransactionTable, type TransactionRow } from "@/components/TransactionTable";
 
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE_BYTES = 5 * 1024 * 1024;
+
 interface Member {
   id: string;
   memberName: string;
   phoneNumber: string | null;
   description: string | null;
+  profileImage: string | null;
   status: "ACTIVE" | "INACTIVE";
   createdAt: string;
   _count: { transactions: number };
@@ -50,9 +54,9 @@ export default function AdminMembersPage() {
 
   async function handleToggleStatus(member: Member) {
     try {
-      await postJson(`/api/admin/members/${member.id}`, {
-        status: member.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-      }, "PATCH");
+      const formData = new FormData();
+      formData.append("status", member.status === "ACTIVE" ? "INACTIVE" : "ACTIVE");
+      await postForm(`/api/admin/members/${member.id}`, formData, "PATCH");
       toast.success(`Member ${member.status === "ACTIVE" ? "deactivated" : "activated"}`);
       mutate();
     } catch (err) {
@@ -114,7 +118,19 @@ export default function AdminMembersPage() {
             <tbody className="divide-y divide-border">
               {data.members.map((m) => (
                 <tr key={m.id} className="hover:bg-surface-alt/60">
-                  <td className="px-4 py-3 font-medium text-foreground">{m.memberName}</td>
+                  <td className="px-4 py-3 font-medium text-foreground">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
+                        {m.profileImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.profileImage} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <UserCircle size={18} />
+                        )}
+                      </span>
+                      {m.memberName}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-muted">{m.phoneNumber || "—"}</td>
                   <td className="px-4 py-3">
                     <Badge tone={m.status === "ACTIVE" ? "active" : "inactive"}>{m.status}</Badge>
@@ -187,17 +203,52 @@ function MemberFormModal({
   const [memberName, setMemberName] = useState(member?.memberName ?? "");
   const [phoneNumber, setPhoneNumber] = useState(member?.phoneNumber ?? "");
   const [description, setDescription] = useState(member?.description ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    if (selected) {
+      if (!ACCEPTED_TYPES.includes(selected.type)) {
+        toast.error("Only JPEG, PNG or WebP images are allowed");
+        return;
+      }
+      if (selected.size > MAX_SIZE_BYTES) {
+        toast.error("Image must be 5MB or smaller");
+        return;
+      }
+    }
+    setFile(selected);
+    setPreviewUrl(selected ? URL.createObjectURL(selected) : null);
+    setRemovePhoto(false);
+  }
+
+  function handleRemovePhoto() {
+    setFile(null);
+    setPreviewUrl(null);
+    setRemovePhoto(true);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
+      const formData = new FormData();
+      formData.append("memberName", memberName);
+      formData.append("phoneNumber", phoneNumber);
+      formData.append("description", description);
+      if (file) formData.append("file", file);
+      if (removePhoto) formData.append("removePhoto", "true");
+
       if (member) {
-        await postJson(`/api/admin/members/${member.id}`, { memberName, phoneNumber, description }, "PATCH");
+        await postForm(`/api/admin/members/${member.id}`, formData, "PATCH");
         toast.success("Member updated");
       } else {
-        await postJson("/api/admin/members", { memberName, phoneNumber, description });
+        await postForm("/api/admin/members", formData);
         toast.success("Member added");
       }
       onSaved();
@@ -208,9 +259,49 @@ function MemberFormModal({
     }
   }
 
+  const displayImage = previewUrl ?? (removePhoto ? null : member?.profileImage ?? null);
+
   return (
     <Modal open={open} onClose={onClose} title={member ? "Edit Member" : "Add Member"} key={member?.id ?? "new"}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex items-center gap-4">
+          <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted">
+            {displayImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={displayImage} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <UserCircle size={32} />
+            )}
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-foreground transition hover:bg-surface-alt"
+              >
+                <Camera size={13} /> {displayImage ? "Change photo" : "Add photo"}
+              </button>
+              {displayImage && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-expense transition hover:bg-expense/10"
+                >
+                  <Trash2 size={13} /> Remove
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-muted">JPEG, PNG or WebP, up to 5MB.</p>
+          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        </div>
         <div className="flex flex-col gap-1">
           <label className={labelClass}>Member Name *</label>
           <input required value={memberName} onChange={(e) => setMemberName(e.target.value)} className={inputClass} />
@@ -245,6 +336,20 @@ function MemberDetailModal({ memberId, onClose }: { memberId: string | null; onC
       {isLoading && <LoadingState />}
       {data && (
         <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
+              {data.member.profileImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={data.member.profileImage} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <UserCircle size={26} />
+              )}
+            </span>
+            <div>
+              <p className="font-medium text-foreground">{data.member.memberName}</p>
+              <p className="text-xs text-muted">{data.member.phoneNumber || "No phone number"}</p>
+            </div>
+          </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-lg bg-surface-alt p-3 text-center">
               <p className="text-xs text-muted">Income</p>
