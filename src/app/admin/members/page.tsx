@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
 import { Plus, Search, Pencil, Eye, Power, UserCircle, Camera, Trash2 } from "lucide-react";
-import { fetcher, postForm, ApiError } from "@/lib/fetcher";
+import { fetcher, postForm, postJson, ApiError } from "@/lib/fetcher";
 import { formatINR } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -36,12 +36,17 @@ interface MemberDetailResponse {
   summary: { totalIncome: number; totalExpense: number; balance: number };
 }
 
+interface CategoriesResponse {
+  categories: { id: string; categoryName: string; categoryType: string; status: string }[];
+}
+
 export default function AdminMembersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Member | null>(null);
   const [viewingMemberId, setViewingMemberId] = useState<string | null>(null);
+  const [addIncomeMember, setAddIncomeMember] = useState<Member | null>(null);
 
   const params = new URLSearchParams();
   if (search) params.set("search", search);
@@ -51,6 +56,9 @@ export default function AdminMembersPage() {
     `/api/admin/members?${params.toString()}`,
     fetcher
   );
+
+  const { data: categoriesData } = useSWR<CategoriesResponse>("/api/admin/categories", fetcher);
+  const incomeCategories = categoriesData?.categories.filter((c) => c.categoryType === "INCOME") ?? [];
 
   async function handleToggleStatus(member: Member) {
     try {
@@ -140,6 +148,14 @@ export default function AdminMembersPage() {
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
                       <button
+                        onClick={() => setAddIncomeMember(m)}
+                        className="rounded-md p-1.5 text-muted hover:bg-income/10 hover:text-income"
+                        aria-label="Add income"
+                        title="Add income"
+                      >
+                        <Plus size={15} />
+                      </button>
+                      <button
                         onClick={() => setViewingMemberId(m.id)}
                         className="rounded-md p-1.5 text-muted hover:bg-surface-alt hover:text-brand"
                         aria-label="View details"
@@ -186,6 +202,14 @@ export default function AdminMembersPage() {
       />
 
       <MemberDetailModal memberId={viewingMemberId} onClose={() => setViewingMemberId(null)} />
+
+      <AddIncomeModal
+        key={addIncomeMember?.id ?? "none"}
+        member={addIncomeMember}
+        categories={incomeCategories}
+        onClose={() => setAddIncomeMember(null)}
+        onSaved={() => { setAddIncomeMember(null); mutate(); }}
+      />
     </div>
   );
 }
@@ -378,6 +402,90 @@ function MemberDetailModal({ memberId, onClose }: { memberId: string | null; onC
           </div>
         </div>
       )}
+    </Modal>
+  );
+}
+
+function toDateInputValue(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function AddIncomeModal({
+  member,
+  categories,
+  onClose,
+  onSaved,
+}: {
+  member: Member | null;
+  categories: { id: string; categoryName: string }[];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [categoryId, setCategoryId] = useState("");
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [transactionDate, setTransactionDate] = useState(toDateInputValue(new Date()));
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!member) return;
+    setSaving(true);
+    try {
+      await postJson("/api/admin/transactions", {
+        transactionType: "INCOME",
+        memberId: member.id,
+        categoryId,
+        amount: Number(amount),
+        description,
+        transactionDate,
+      });
+      toast.success(`Income added for ${member.memberName}`);
+      onSaved();
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Failed to add income");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal open={Boolean(member)} onClose={onClose} title={`Add Income${member ? ` for ${member.memberName}` : ""}`}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <label className={labelClass}>Category *</label>
+          <select required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={inputClass}>
+            <option value="">Select category</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.categoryName}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass}>Amount (₹) *</label>
+          <input
+            required
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass}>Transaction Date *</label>
+          <input required type="date" value={transactionDate} onChange={(e) => setTransactionDate(e.target.value)} className={inputClass} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass}>Description</label>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} rows={2} />
+        </div>
+        <div className="mt-2 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className={secondaryButtonClass}>Cancel</button>
+          <button type="submit" disabled={saving} className={primaryButtonClass}>
+            {saving ? "Saving..." : "Add Income"}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }
