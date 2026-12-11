@@ -27,8 +27,9 @@ GRANT ALL PRIVILEGES ON DATABASE account_maintenance TO app_user;
 ```
 
 `.env` also holds `SESSION_SECRET` (a random string, 32+ characters) used to
-encrypt the admin session cookie, and `MAX_UPLOAD_SIZE_BYTES` for background
-image uploads. Generate a secret with:
+encrypt the admin session cookie, `MAX_UPLOAD_SIZE_BYTES` for image uploads,
+and `BLOB_READ_WRITE_TOKEN` for background/avatar image storage (see
+[Deploying to Vercel](#deploying-to-vercel)). Generate a secret with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -83,9 +84,46 @@ administrator.
 - `src/app/api/public/*` — read-only endpoints backing the public dashboard.
 - `src/lib/reports/` — report generation plus PDF (pdfkit) and Excel (exceljs)
   export rendering.
-- `public/uploads/backgrounds/` — uploaded website background images (not
-  committed to version control; referenced by path in `website_settings`).
+- `src/lib/blobStorage.ts` — uploads/deletes background and avatar images via
+  Vercel Blob; the returned HTTPS URL is stored directly in the database.
 
 All figures are in Indian Rupees (₹). All dashboard values, reports and
 transaction histories are computed live from the PostgreSQL database — nothing
 is mocked.
+
+## Deploying to Vercel
+
+The app is ready to deploy to Vercel as-is, with the following setup:
+
+1. **Database** — use a Postgres provider with a *pooled* connection string
+   (e.g. Neon or Supabase's pooled URL, or Vercel Postgres). Serverless
+   functions scale out to many concurrent instances; an unpooled connection
+   string will exhaust `max_connections` under load. Set it as `DATABASE_URL`
+   in the Vercel project's environment variables.
+
+2. **Run migrations against the production database** before or right after
+   your first deploy — Vercel's build step does not do this automatically:
+
+   ```bash
+   DATABASE_URL="<production-url>" npx prisma migrate deploy
+   ```
+
+3. **Image storage** — background and avatar images are stored in [Vercel
+   Blob](https://vercel.com/docs/storage/vercel-blob), since serverless
+   functions have a read-only filesystem. In the Vercel dashboard, create a
+   Blob store under Storage and connect it to the project; this sets the
+   `BLOB_READ_WRITE_TOKEN` environment variable automatically. For local
+   development, create a store the same way and copy its token into `.env`.
+
+4. **Environment variables** — set in the Vercel project settings:
+   `DATABASE_URL`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN`, and optionally
+   `MAX_UPLOAD_SIZE_BYTES`.
+
+5. **Build** — `npm install` triggers `prisma generate` via the `postinstall`
+   script, so no extra build configuration is needed; Vercel's default
+   `next build` command works unchanged.
+
+Note: the in-memory rate limiter (`src/lib/rateLimit.ts`) resets on each
+serverless cold start and isn't shared across concurrent instances. This is a
+soft limitation, not a blocker — swap it for a shared store (e.g. Redis) if
+you need strict rate limiting at scale.
