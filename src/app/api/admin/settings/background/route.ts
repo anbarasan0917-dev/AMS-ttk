@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, unlink, mkdir } from "fs/promises";
-import path from "path";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/session";
 import { handleApiError, KnownApiError } from "@/lib/apiHelpers";
 import { recordAuditLog } from "@/lib/audit";
 import { ALLOWED_IMAGE_MIME_TO_EXT, matchesImageSignature } from "@/lib/imageUpload";
+import { uploadImage, deleteImage } from "@/lib/blobStorage";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "backgrounds");
 const MAX_SIZE = Number(process.env.MAX_UPLOAD_SIZE_BYTES ?? 5 * 1024 * 1024);
 
 const SETTING_KEYS = {
@@ -70,18 +68,16 @@ export async function POST(request: NextRequest) {
         throw new KnownApiError("The file content does not match a valid image of the declared type.", 400);
       }
       const filename = `${crypto.randomUUID()}.${ext}`;
-      await mkdir(UPLOAD_DIR, { recursive: true });
-      await writeFile(path.join(UPLOAD_DIR, filename), buffer);
+      const url = await uploadImage("backgrounds", filename, buffer, file.type);
 
       const existing = await prisma.websiteSetting.findUnique({
         where: { settingKey: SETTING_KEYS.imagePath },
       });
       if (existing?.settingValue) {
-        const oldPath = path.join(process.cwd(), "public", existing.settingValue.replace(/^\//, ""));
-        await unlink(oldPath).catch(() => undefined);
+        await deleteImage(existing.settingValue);
       }
 
-      updates.push({ key: SETTING_KEYS.imagePath, value: `/uploads/backgrounds/${filename}` });
+      updates.push({ key: SETTING_KEYS.imagePath, value: url });
     }
 
     if (typeof position === "string" && position) {
@@ -134,8 +130,7 @@ export async function DELETE() {
       where: { settingKey: SETTING_KEYS.imagePath },
     });
     if (existing?.settingValue) {
-      const oldPath = path.join(process.cwd(), "public", existing.settingValue.replace(/^\//, ""));
-      await unlink(oldPath).catch(() => undefined);
+      await deleteImage(existing.settingValue);
       await prisma.websiteSetting.delete({ where: { settingKey: SETTING_KEYS.imagePath } });
     }
 

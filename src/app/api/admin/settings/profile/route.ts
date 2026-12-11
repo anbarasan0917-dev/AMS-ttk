@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, unlink, mkdir } from "fs/promises";
-import path from "path";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { getSession, requireAdminSession } from "@/lib/session";
@@ -8,8 +6,8 @@ import { updateProfileSchema } from "@/lib/validation";
 import { handleApiError, KnownApiError } from "@/lib/apiHelpers";
 import { recordAuditLog } from "@/lib/audit";
 import { ALLOWED_IMAGE_MIME_TO_EXT, matchesImageSignature } from "@/lib/imageUpload";
+import { uploadImage, deleteImage } from "@/lib/blobStorage";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "avatars");
 const MAX_SIZE = Number(process.env.MAX_UPLOAD_SIZE_BYTES ?? 5 * 1024 * 1024);
 
 function serialize(admin: { id: string; username: string; role: string; profileImage: string | null }) {
@@ -19,12 +17,6 @@ function serialize(admin: { id: string; username: string; role: string; profileI
     role: admin.role,
     profileImage: admin.profileImage,
   };
-}
-
-async function deleteAvatarFile(relativePath: string | null) {
-  if (!relativePath) return;
-  const oldPath = path.join(process.cwd(), "public", relativePath.replace(/^\//, ""));
-  await unlink(oldPath).catch(() => undefined);
 }
 
 export async function GET() {
@@ -81,11 +73,10 @@ export async function POST(request: NextRequest) {
         throw new KnownApiError("The file content does not match a valid image of the declared type.", 400);
       }
       const filename = `${crypto.randomUUID()}.${ext}`;
-      await mkdir(UPLOAD_DIR, { recursive: true });
-      await writeFile(path.join(UPLOAD_DIR, filename), buffer);
+      const url = await uploadImage("avatars", filename, buffer, file.type);
 
       oldAvatarToDelete = admin.profileImage;
-      data.profileImage = `/uploads/avatars/${filename}`;
+      data.profileImage = url;
     }
 
     const updated = Object.keys(data).length > 0
@@ -93,7 +84,7 @@ export async function POST(request: NextRequest) {
       : admin;
 
     if (oldAvatarToDelete) {
-      await deleteAvatarFile(oldAvatarToDelete);
+      await deleteImage(oldAvatarToDelete);
     }
 
     if (data.username) {
@@ -124,7 +115,7 @@ export async function DELETE() {
       throw new KnownApiError("Admin not found", 404);
     }
     if (admin.profileImage) {
-      await deleteAvatarFile(admin.profileImage);
+      await deleteImage(admin.profileImage);
       await prisma.admin.update({ where: { id: admin.id }, data: { profileImage: null } });
     }
 

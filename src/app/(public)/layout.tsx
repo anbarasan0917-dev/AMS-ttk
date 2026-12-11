@@ -5,6 +5,8 @@ import { BackgroundLayer } from "@/components/BackgroundLayer";
 import { ContentOpacityVar } from "@/components/ContentOpacityVar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+export const dynamic = "force-dynamic";
+
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const background = await getBackgroundSettings();
 
