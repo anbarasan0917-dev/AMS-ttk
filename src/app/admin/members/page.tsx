@@ -178,6 +178,7 @@ export default function AdminMembersPage() {
       )}
 
       <MemberFormModal
+        key={editingMember?.id ?? "new"}
         open={formOpen}
         member={editingMember}
         onClose={() => setFormOpen(false)}
@@ -262,7 +263,7 @@ function MemberFormModal({
   const displayImage = previewUrl ?? (removePhoto ? null : member?.profileImage ?? null);
 
   return (
-    <Modal open={open} onClose={onClose} title={member ? "Edit Member" : "Add Member"} key={member?.id ?? "new"}>
+    <Modal open={open} onClose={onClose} title={member ? "Edit Member" : "Add Member"}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted">
