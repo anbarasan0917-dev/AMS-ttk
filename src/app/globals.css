@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7fb;
+  --surface-rgb: 255 255 255;
+  --surface-alt-rgb: 241 243 248;
+  --surface: rgb(var(--surface-rgb) / var(--content-opacity, 1));
+  --surface-alt: rgb(var(--surface-alt-rgb) / var(--content-opacity, 1));
+  --foreground: #10131a;
+  --muted: #5b6273;
+  --border: #e4e7ee;
+  --brand: #4f46e5;
+  --brand-foreground: #ffffff;
+  --income: #0aac23;
+  --expense: #dc3c3d;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --chart-ink-secondary: #666666;
+  --ring: #4f46e5;
+}
+
+.dark {
+  --background: #0b0d12;
+  --surface-rgb: 20 23 31;
+  --surface-alt-rgb: 27 31 41;
+  --surface: rgb(var(--surface-rgb) / var(--content-opacity, 1));
+  --surface-alt: rgb(var(--surface-alt-rgb) / var(--content-opacity, 1));
+  --foreground: #edeef2;
+  --muted: #9298a8;
+  --border: #272c38;
+  --brand: #6366f1;
+  --brand-foreground: #ffffff;
+  --income: #0aac23;
+  --expense: #dc3c3d;
+  --chart-grid: #303030;
+  --chart-axis: #474747;
+  --chart-ink-secondary: #9c9c9c;
+  --ring: #818cf8;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-ink-secondary: var(--chart-ink-secondary);
+  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Keeps text legible over a custom background image showing through
+     semi-transparent card backgrounds (Website Customization's content
+     opacity setting); inherits to all text since text-shadow cascades. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  border-color: var(--border);
+}
+
+/* Thin, theme-aware scrollbars everywhere (Firefox + WebKit/Chromium). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Frosted-glass blur on every translucent surface (sidebar, header, cards, modals,
+   tables, badges, ...), matching the look already used on the app's top bar, so the
+   background image stays soft and legible behind every bg-surface/bg-surface-alt panel.
+   Uses Tailwind's own backdrop-blur utility (via @apply) rather than a hand-written
+   backdrop-filter declaration: the build's CSS optimizer strips a literal
+   "backdrop-filter: blur(...)" rule that sits alongside its own generated one. */
+.bg-surface,
+.bg-surface-alt,
+.bg-surface\/80,
+.bg-surface\/90,
+.bg-surface\/95,
+.bg-surface-alt\/60 {
+  @apply backdrop-blur;
 }

@@ -1,0 +1,127 @@
+// Account Maintenance Management System - database schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  role         AdminRole @default(ADMIN)
+  profileImage String?   @map("profile_image")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  auditLogs AuditLog[]
+
+  @@map("admins")
+}
+
+model Member {
+  id          String       @id @default(cuid())
+  memberName  String       @map("member_name")
+  phoneNumber String?      @map("phone_number")
+  description String?
+  status      MemberStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  transactions Transaction[]
+
+  @@map("members")
+  @@index([status])
+  @@index([memberName])
+}
+
+model Category {
+  id           String         @id @default(cuid())
+  categoryName String         @map("category_name")
+  categoryType CategoryType   @map("category_type")
+  status       CategoryStatus @default(ACTIVE)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  transactions Transaction[]
+
+  @@map("categories")
+  @@unique([categoryName, categoryType])
+  @@index([categoryType, status])
+}
+
+model Transaction {
+  id                String          @id @default(cuid())
+  transactionNumber String          @unique @map("transaction_number")
+  transactionType   TransactionType @map("transaction_type")
+  memberId          String?         @map("member_id")
+  categoryId        String          @map("category_id")
+  amount            Decimal         @db.Decimal(14, 2)
+  description       String?
+  transactionDate   DateTime        @map("transaction_date")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  member   Member?  @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@map("transactions")
+  @@index([transactionType])
+  @@index([transactionDate])
+  @@index([memberId])
+  @@index([categoryId])
+}
+
+model WebsiteSetting {
+  id           String   @id @default(cuid())
+  settingKey   String   @unique @map("setting_key")
+  settingValue String?  @map("setting_value") @db.Text
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("website_settings")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?  @map("admin_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  details    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
