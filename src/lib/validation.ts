@@ -10,7 +10,7 @@ export const createMemberSchema = z.object({
   phoneNumber: z
     .string()
     .trim()
-    .regex(/^[0-9+\-\s()]{6,20}$/, "Enter a valid phone number")
+    .regex(/^[0-9]{10}$/, "Enter a valid 10-digit mobile number")
     .optional()
     .or(z.literal("")),
   description: z.string().trim().max(1000).optional().or(z.literal("")),

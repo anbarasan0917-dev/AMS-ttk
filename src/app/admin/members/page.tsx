@@ -309,7 +309,14 @@ function MemberFormModal({
         </div>
         <div className="flex flex-col gap-1">
           <label className={labelClass}>Phone Number</label>
-          <input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className={inputClass} />
+          <input
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="10-digit mobile number"
+            className={inputClass}
+          />
         </div>
         <div className="flex flex-col gap-1">
           <label className={labelClass}>Description</label>
