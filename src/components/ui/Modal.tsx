@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
 
 export function Modal({
   open,
@@ -16,9 +17,17 @@ export function Modal({
   children: ReactNode;
   maxWidth?: string;
 }) {
-  if (!open) return null;
+  // Portal to document.body so the popup always floats above the page,
+  // instead of being clipped by a scrollable/overflow-hidden ancestor
+  // (e.g. a table container or the admin shell's sidebar layout).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  return (
+  if (!open || !mounted) return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
         className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-surface p-5 shadow-xl`}
@@ -32,6 +41,7 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
