@@ -96,7 +96,7 @@ export function TransactionTable({ transactions, onEdit, onDelete, memberLinkSco
                   <MemberCell member={t.member} memberLinkScope={memberLinkScope} />
                 </td>
                 <td className="px-4 py-3">{t.category.categoryName}</td>
-                <td className="max-w-[220px] truncate px-4 py-3 text-muted">{t.description || "—"}</td>
+                <td className="max-w-55 truncate px-4 py-3 text-muted">{t.description || "—"}</td>
                 <td
                   className={`whitespace-nowrap px-4 py-3 text-right font-semibold ${
                     t.transactionType === "INCOME" ? "text-income" : "text-expense"

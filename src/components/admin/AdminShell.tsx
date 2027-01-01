@@ -177,7 +177,7 @@ export function AdminShell({
           width: isDesktop ? (collapsed ? SIDEBAR_COLLAPSED_WIDTH : width) : undefined,
           transition: isResizing ? "none" : "width 200ms ease",
         }}
-        className={`fixed inset-y-0 left-0 z-40 w-64 flex-shrink-0 transform border-r border-border bg-surface transition-transform lg:relative lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 transform border-r border-border bg-surface transition-transform lg:relative lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -188,7 +188,7 @@ export function AdminShell({
             }`}
           >
             <div className={`flex items-center gap-2 ${effectiveCollapsed ? "justify-center" : ""}`}>
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
                 <Wallet size={18} />
               </span>
               {!effectiveCollapsed && <span className="font-semibold text-foreground">AMS Admin</span>}
@@ -216,7 +216,7 @@ export function AdminShell({
                           : "text-muted hover:bg-surface-alt hover:text-foreground"
                       }`}
                     >
-                      <Icon size={17} className="flex-shrink-0" />
+                      <Icon size={17} className="shrink-0" />
                       <span
                         className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
                           effectiveCollapsed ? "w-0 opacity-0" : "w-auto opacity-100"
@@ -235,7 +235,7 @@ export function AdminShell({
               onClick={() => setCollapsed(!collapsed)}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:bg-surface-alt hover:text-foreground"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:bg-surface-alt hover:text-foreground"
             >
               {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
             </button>
@@ -262,7 +262,7 @@ export function AdminShell({
 
       {/* Right column: a fixed top bar, then the only scrollable region */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="text-foreground lg:hidden">
               <Menu size={22} />
@@ -275,7 +275,7 @@ export function AdminShell({
               aria-label="View profile"
               className="flex items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-surface-alt sm:px-2"
             >
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
                 {profileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profileImage} alt="" className="h-full w-full object-cover" />
@@ -284,7 +284,7 @@ export function AdminShell({
                 )}
               </span>
               <span className="hidden min-w-0 flex-col items-start leading-tight sm:flex">
-                <span className="max-w-[10rem] truncate text-sm font-medium text-foreground">{username}</span>
+                <span className="max-w-40 truncate text-sm font-medium text-foreground">{username}</span>
                 <span className="flex items-center gap-1 text-xs text-muted">
                   {role === "SUPER_ADMIN" ? (
                     <>
@@ -301,7 +301,7 @@ export function AdminShell({
               onClick={handleLogout}
               aria-label="Log out"
               title="Log out"
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-expense/10 hover:text-expense"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-expense/10 hover:text-expense"
             >
               <LogOut size={18} />
             </button>

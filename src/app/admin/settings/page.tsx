@@ -95,7 +95,7 @@ function ProfileSection() {
       <div className="h-20 bg-gradient-to-r from-brand/25 via-brand/10 to-transparent" />
       <div className="flex flex-col items-center gap-3 px-5 pb-5 pt-0">
         <div className="relative -mt-12">
-          <span className="flex h-24 w-24 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-surface-alt text-muted shadow-sm">
+          <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-surface-alt text-muted shadow-sm">
             {displayImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={displayImage} alt="Profile" className="h-full w-full object-cover" />

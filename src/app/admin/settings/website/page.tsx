@@ -158,7 +158,7 @@ export default function WebsiteCustomizationPage() {
 
             {file ? (
               <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-alt p-3">
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface">
                   {previewUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={previewUrl} alt="Selected background preview" className="h-full w-full object-cover" />
@@ -172,7 +172,7 @@ export default function WebsiteCustomizationPage() {
                   type="button"
                   onClick={clearPendingFile}
                   aria-label="Remove selected file"
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface hover:text-expense"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface hover:text-expense"
                 >
                   <X size={16} />
                 </button>

@@ -11,7 +11,7 @@ export function MemberAvatar({
 }) {
   return (
     <span
-      className={`flex flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted ${className}`}
       style={{ width: size, height: size }}
     >
       {src ? (

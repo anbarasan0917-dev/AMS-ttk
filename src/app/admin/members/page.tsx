@@ -128,7 +128,7 @@ export default function AdminMembersPage() {
                 <tr key={m.id} className="hover:bg-surface-alt/60">
                   <td className="px-4 py-3 font-medium text-foreground">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
                         {m.profileImage ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={m.profileImage} alt="" className="h-full w-full object-cover" />
@@ -290,7 +290,7 @@ function MemberFormModal({
     <Modal open={open} onClose={onClose} title={member ? "Edit Member" : "Add Member"}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-alt text-muted">
             {displayImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={displayImage} alt="" className="h-full w-full object-cover" />
@@ -369,7 +369,7 @@ function MemberDetailModal({ memberId, onClose }: { memberId: string | null; onC
       {data && (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-alt text-muted">
               {data.member.profileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={data.member.profileImage} alt="" className="h-full w-full object-cover" />
