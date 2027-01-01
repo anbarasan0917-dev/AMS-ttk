@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface ConfirmDialogProps {
@@ -22,6 +23,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  // Portal to document.body, same as Modal, so this isn't clipped when triggered
+  // from inside a scrollable/overflow-hidden ancestor (e.g. a table row's delete button).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleConfirm() {
     setLoading(true);
@@ -36,7 +43,7 @@ export function ConfirmDialog({
   return (
     <>
       <span onClick={() => setOpen(true)}>{trigger}</span>
-      {open && (
+      {open && mounted && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-5 shadow-xl">
             <div className="flex items-start justify-between gap-2">
@@ -64,7 +71,8 @@ export function ConfirmDialog({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
