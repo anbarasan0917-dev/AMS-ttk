@@ -4,6 +4,7 @@ import { formatINR } from "@/lib/money";
 import { SummaryCard } from "@/components/ui/SummaryCard";
 import { IncomeVsExpenseChart, MonthlyOverviewChart } from "@/components/DashboardCharts";
 import { EmptyState } from "@/components/ui/States";
+import { MemberProfileTrigger } from "@/components/MemberProfileTrigger";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +58,14 @@ export default async function AdminDashboardPage() {
               <tbody className="divide-y divide-border">
                 {memberBalances.map((m) => (
                   <tr key={m.memberId}>
-                    <td className="px-3 py-2 font-medium text-foreground">{m.memberName}</td>
+                    <td className="px-3 py-2 font-medium text-foreground">
+                      <MemberProfileTrigger
+                        memberId={m.memberId}
+                        memberName={m.memberName}
+                        profileImage={m.profileImage}
+                        scope="admin"
+                      />
+                    </td>
                     <td className="px-3 py-2 text-right text-income">{formatINR(m.totalIncome)}</td>
                     <td className="px-3 py-2 text-right text-expense">{formatINR(m.totalExpense)}</td>
                     <td className="px-3 py-2 text-right font-semibold text-foreground">{formatINR(m.balance)}</td>

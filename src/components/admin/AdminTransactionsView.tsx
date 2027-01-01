@@ -115,6 +115,7 @@ export function AdminTransactionsView({ fixedType, title }: { fixedType?: "INCOM
             transactions={data.transactions}
             onEdit={(t) => { setEditingTransaction(t); setFormOpen(true); }}
             onDelete={handleDelete}
+            memberLinkScope="admin"
           />
           {totalPages > 1 && (
             <div className="flex items-center justify-between text-sm text-muted">

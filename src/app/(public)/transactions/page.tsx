@@ -105,7 +105,7 @@ export default function PublicTransactionsPage() {
 
       {data && (
         <>
-          <TransactionTable transactions={data.transactions} />
+          <TransactionTable transactions={data.transactions} memberLinkScope="public" />
           {totalPages > 1 && (
             <div className="flex items-center justify-between text-sm text-muted">
               <span>

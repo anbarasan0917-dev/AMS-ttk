@@ -51,7 +51,14 @@ export async function GET(request: NextRequest) {
         amount: toNumber(t.amount),
         description: t.description,
         transactionDate: t.transactionDate,
-        member: t.member ? { id: t.member.id, memberName: t.member.memberName } : null,
+        member: t.member
+          ? {
+              id: t.member.id,
+              memberName: t.member.memberName,
+              profileImage: t.member.profileImage,
+              phoneNumber: t.member.phoneNumber,
+            }
+          : null,
         category: { id: t.category.id, categoryName: t.category.categoryName },
       })),
       total,

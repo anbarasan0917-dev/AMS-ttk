@@ -3,6 +3,8 @@ import { formatINR } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { MemberAvatar } from "@/components/MemberAvatar";
+import { MemberProfileTrigger } from "@/components/MemberProfileTrigger";
 
 export interface TransactionRow {
   id: string;
@@ -11,7 +13,7 @@ export interface TransactionRow {
   amount: number;
   description: string | null;
   transactionDate: string | Date;
-  member: { id: string; memberName: string } | null;
+  member: { id: string; memberName: string; profileImage?: string | null; phoneNumber?: string | null } | null;
   category: { id: string; categoryName: string };
 }
 
@@ -19,9 +21,40 @@ interface TransactionTableProps {
   transactions: TransactionRow[];
   onEdit?: (transaction: TransactionRow) => void;
   onDelete?: (transaction: TransactionRow) => Promise<void> | void;
+  /** When set, the member's name/avatar becomes clickable and opens a details popup via the given API scope. */
+  memberLinkScope?: "admin" | "public";
 }
 
-export function TransactionTable({ transactions, onEdit, onDelete }: TransactionTableProps) {
+function MemberCell({
+  member,
+  memberLinkScope,
+  avatarSize = 24,
+}: {
+  member: TransactionRow["member"];
+  memberLinkScope?: "admin" | "public";
+  avatarSize?: number;
+}) {
+  if (!member) return <>General</>;
+  if (memberLinkScope) {
+    return (
+      <MemberProfileTrigger
+        memberId={member.id}
+        memberName={member.memberName}
+        profileImage={member.profileImage}
+        scope={memberLinkScope}
+        avatarSize={avatarSize}
+      />
+    );
+  }
+  return (
+    <span className="flex items-center gap-2">
+      <MemberAvatar src={member.profileImage} size={avatarSize} />
+      {member.memberName}
+    </span>
+  );
+}
+
+export function TransactionTable({ transactions, onEdit, onDelete, memberLinkScope }: TransactionTableProps) {
   if (transactions.length === 0) {
     return <EmptyState title="No transactions found" description="Try adjusting your filters." />;
   }
@@ -58,7 +91,9 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
                     {t.transactionType === "INCOME" ? "Income" : "Expense"}
                   </Badge>
                 </td>
-                <td className="px-4 py-3">{t.member?.memberName ?? "General"}</td>
+                <td className="px-4 py-3">
+                  <MemberCell member={t.member} memberLinkScope={memberLinkScope} />
+                </td>
                 <td className="px-4 py-3">{t.category.categoryName}</td>
                 <td className="max-w-[220px] truncate px-4 py-3 text-muted">{t.description || "—"}</td>
                 <td
@@ -121,7 +156,9 @@ export function TransactionTable({ transactions, onEdit, onDelete }: Transaction
               </span>
             </div>
             <div className="mt-2 text-sm text-foreground">{t.category.categoryName}</div>
-            <div className="text-xs text-muted">{t.member?.memberName ?? "General"}</div>
+            <div className="mt-1 text-xs text-muted">
+              <MemberCell member={t.member} memberLinkScope={memberLinkScope} avatarSize={20} />
+            </div>
             {t.description && <div className="mt-1 text-xs text-muted">{t.description}</div>}
             <div className="mt-2 flex items-center justify-between text-xs text-muted">
               <span>{new Date(t.transactionDate).toLocaleDateString("en-IN")}</span>

@@ -36,6 +36,12 @@ export default async function PublicLayout({ children }: { children: React.React
             >
               Transactions
             </Link>
+            <Link
+              href="/categories"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-alt hover:text-foreground"
+            >
+              Categories
+            </Link>
             <ThemeToggle />
             <Link
               href="/admin/login"

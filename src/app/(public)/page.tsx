@@ -7,6 +7,7 @@ import { SummaryCard } from "@/components/ui/SummaryCard";
 import { TransactionTable, type TransactionRow } from "@/components/TransactionTable";
 import { IncomeVsExpenseChart, MonthlyOverviewChart } from "@/components/DashboardCharts";
 import { EmptyState } from "@/components/ui/States";
+import { MemberProfileTrigger } from "@/components/MemberProfileTrigger";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,14 @@ async function getRecent(type?: "INCOME" | "EXPENSE", take = 10) {
     amount: toNumber(t.amount),
     description: t.description,
     transactionDate: t.transactionDate,
-    member: t.member ? { id: t.member.id, memberName: t.member.memberName } : null,
+    member: t.member
+      ? {
+          id: t.member.id,
+          memberName: t.member.memberName,
+          profileImage: t.member.profileImage,
+          phoneNumber: t.member.phoneNumber,
+        }
+      : null,
     category: { id: t.category.id, categoryName: t.category.categoryName },
   }));
 }
@@ -83,7 +91,14 @@ export default async function PublicDashboardPage() {
               <tbody className="divide-y divide-border">
                 {memberBalances.map((m) => (
                   <tr key={m.memberId}>
-                    <td className="px-3 py-2 font-medium text-foreground">{m.memberName}</td>
+                    <td className="px-3 py-2 font-medium text-foreground">
+                      <MemberProfileTrigger
+                        memberId={m.memberId}
+                        memberName={m.memberName}
+                        profileImage={m.profileImage}
+                        scope="public"
+                      />
+                    </td>
                     <td className="px-3 py-2 text-right text-income">{formatINR(m.totalIncome)}</td>
                     <td className="px-3 py-2 text-right text-expense">{formatINR(m.totalExpense)}</td>
                     <td className="px-3 py-2 text-right font-semibold text-foreground">{formatINR(m.balance)}</td>
@@ -98,17 +113,17 @@ export default async function PublicDashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
           <h2 className="mb-3 text-sm font-semibold text-foreground">Recent Income</h2>
-          <TransactionTable transactions={recentIncome} />
+          <TransactionTable transactions={recentIncome} memberLinkScope="public" />
         </div>
         <div>
           <h2 className="mb-3 text-sm font-semibold text-foreground">Recent Expenses</h2>
-          <TransactionTable transactions={recentExpense} />
+          <TransactionTable transactions={recentExpense} memberLinkScope="public" />
         </div>
       </div>
 
       <div>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Recent Transactions</h2>
-        <TransactionTable transactions={recentTransactions} />
+        <TransactionTable transactions={recentTransactions} memberLinkScope="public" />
       </div>
     </div>
   );

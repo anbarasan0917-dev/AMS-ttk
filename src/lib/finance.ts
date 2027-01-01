@@ -46,7 +46,7 @@ export async function getMemberWiseBalances(range?: DateRangeFilter) {
 
   const members = await prisma.member.findMany({
     orderBy: { memberName: "asc" },
-    select: { id: true, memberName: true, status: true },
+    select: { id: true, memberName: true, status: true, profileImage: true, phoneNumber: true },
   });
 
   const grouped = await prisma.transaction.groupBy({
@@ -71,6 +71,8 @@ export async function getMemberWiseBalances(range?: DateRangeFilter) {
       memberId: member.id,
       memberName: member.memberName,
       status: member.status,
+      profileImage: member.profileImage,
+      phoneNumber: member.phoneNumber,
       totalIncome: totals.income,
       totalExpense: totals.expense,
       balance: totals.income - totals.expense,
