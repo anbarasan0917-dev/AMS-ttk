@@ -105,16 +105,16 @@ export function AdminTransactionsView({
             className={`${inputClass} pl-9`}
           />
         </div>
-        <select value={memberId} onChange={(e) => { setMemberId(e.target.value); setPage(1); }} className={`${inputClass} w-36 shrink-0`}>
+        <select value={memberId} onChange={(e) => { setMemberId(e.target.value); setPage(1); }} className={`${inputClass} !w-36 shrink-0`}>
           <option value="">All members</option>
           {membersData?.members.map((m) => <option key={m.id} value={m.id}>{m.memberName}</option>)}
         </select>
-        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className={`${inputClass} w-36 shrink-0`}>
+        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className={`${inputClass} !w-36 shrink-0`}>
           <option value="">All categories</option>
           {relevantCategories?.map((c) => <option key={c.id} value={c.id}>{c.categoryName}</option>)}
         </select>
         {!fixedEventId && (
-          <select value={eventId} onChange={(e) => { setEventId(e.target.value); setPage(1); }} className={`${inputClass} w-36 shrink-0`}>
+          <select value={eventId} onChange={(e) => { setEventId(e.target.value); setPage(1); }} className={`${inputClass} !w-36 shrink-0`}>
             <option value="">All events</option>
             {eventsData?.events.map((ev) => <option key={ev.id} value={ev.id}>{ev.eventName}</option>)}
           </select>
@@ -125,7 +125,7 @@ export function AdminTransactionsView({
             aria-label="From date"
             value={from}
             onChange={(e) => { setFrom(e.target.value); setPage(1); }}
-            className={`${inputClass} w-36`}
+            className={`${inputClass} !w-36`}
           />
           <span className="text-sm text-muted">to</span>
           <input
@@ -133,7 +133,7 @@ export function AdminTransactionsView({
             aria-label="To date"
             value={to}
             onChange={(e) => { setTo(e.target.value); setPage(1); }}
-            className={`${inputClass} w-36`}
+            className={`${inputClass} !w-36`}
           />
         </div>
       </div>

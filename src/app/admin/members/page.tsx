@@ -102,7 +102,7 @@ export default function AdminMembersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Status"
-          className={`${inputClass} w-36 shrink-0`}
+          className={`${inputClass} !w-36 shrink-0`}
         >
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
