@@ -20,6 +20,9 @@ export function buildTransactionWhere(searchParams: URLSearchParams): Prisma.Tra
   const categoryId = searchParams.get("categoryId");
   if (categoryId) where.categoryId = categoryId;
 
+  const eventId = searchParams.get("eventId");
+  if (eventId) where.eventId = eventId;
+
   const from = searchParams.get("from");
   const to = searchParams.get("to");
   if (from || to) {
@@ -58,7 +61,7 @@ export async function GET(request: NextRequest) {
       prisma.transaction.findMany({
         where,
         orderBy: { transactionDate: "desc" },
-        include: { member: true, category: true },
+        include: { member: true, category: true, event: true },
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -92,17 +95,25 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (data.eventId) {
+      const event = await prisma.event.findUnique({ where: { id: data.eventId } });
+      if (!event) {
+        return NextResponse.json({ error: "Event not found" }, { status: 400 });
+      }
+    }
+
     const transaction = await prisma.transaction.create({
       data: {
         transactionNumber: generateTransactionNumber(data.transactionType as TransactionType),
         transactionType: data.transactionType,
         memberId: data.memberId || null,
         categoryId: data.categoryId,
+        eventId: data.eventId || null,
         amount: data.amount,
         description: data.description || null,
         transactionDate: data.transactionDate,
       },
-      include: { member: true, category: true },
+      include: { member: true, category: true, event: true },
     });
 
     await recordAuditLog({

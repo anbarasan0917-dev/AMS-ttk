@@ -15,6 +15,7 @@ export interface TransactionRow {
   transactionDate: string | Date;
   member: { id: string; memberName: string; profileImage?: string | null; phoneNumber?: string | null } | null;
   category: { id: string; categoryName: string };
+  event?: { id: string; eventName: string } | null;
 }
 
 interface TransactionTableProps {

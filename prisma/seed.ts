@@ -38,6 +38,18 @@ async function main() {
   }
 
   console.log("Default categories ensured.");
+
+  const events = ["THIRUVIZHA", "PONGAL"];
+
+  for (const eventName of events) {
+    await prisma.event.upsert({
+      where: { eventName },
+      update: {},
+      create: { eventName },
+    });
+  }
+
+  console.log("Default events ensured.");
 }
 
 main()

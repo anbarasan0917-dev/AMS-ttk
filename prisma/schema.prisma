@@ -29,6 +29,11 @@ enum CategoryStatus {
   INACTIVE
 }
 
+enum EventStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum AdminRole {
   SUPER_ADMIN
   ADMIN
@@ -86,6 +91,7 @@ model Transaction {
   transactionType   TransactionType @map("transaction_type")
   memberId          String?         @map("member_id")
   categoryId        String          @map("category_id")
+  eventId           String?         @map("event_id")
   amount            Decimal         @db.Decimal(14, 2)
   description       String?
   transactionDate   DateTime        @map("transaction_date")
@@ -94,12 +100,28 @@ model Transaction {
 
   member   Member?  @relation(fields: [memberId], references: [id], onDelete: Restrict)
   category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  event    Event?   @relation(fields: [eventId], references: [id], onDelete: Restrict)
 
   @@map("transactions")
   @@index([transactionType])
   @@index([transactionDate])
   @@index([memberId])
   @@index([categoryId])
+  @@index([eventId])
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  eventName   String      @unique @map("event_name")
+  description String?
+  status      EventStatus @default(ACTIVE)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  transactions Transaction[]
+
+  @@map("events")
+  @@index([status])
 }
 
 model WebsiteSetting {

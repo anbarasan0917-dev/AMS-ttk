@@ -12,7 +12,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     const transaction = await prisma.transaction.findUnique({
       where: { id },
-      include: { member: true, category: true },
+      include: { member: true, category: true, event: true },
     });
     if (!transaction) {
       return NextResponse.json({ error: "Transaction not found" }, { status: 404 });
@@ -54,17 +54,25 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       }
     }
 
+    if (data.eventId) {
+      const event = await prisma.event.findUnique({ where: { id: data.eventId } });
+      if (!event) {
+        return NextResponse.json({ error: "Event not found" }, { status: 400 });
+      }
+    }
+
     const transaction = await prisma.transaction.update({
       where: { id },
       data: {
         ...(data.transactionType !== undefined && { transactionType: data.transactionType }),
         ...(data.memberId !== undefined && { memberId: data.memberId || null }),
         ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
+        ...(data.eventId !== undefined && { eventId: data.eventId || null }),
         ...(data.amount !== undefined && { amount: data.amount }),
         ...(data.description !== undefined && { description: data.description || null }),
         ...(data.transactionDate !== undefined && { transactionDate: data.transactionDate }),
       },
-      include: { member: true, category: true },
+      include: { member: true, category: true, event: true },
     });
 
     await recordAuditLog({

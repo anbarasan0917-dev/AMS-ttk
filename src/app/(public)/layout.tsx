@@ -31,16 +31,10 @@ export default async function PublicLayout({ children }: { children: React.React
               Dashboard
             </Link>
             <Link
-              href="/transactions"
+              href="/events"
               className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-alt hover:text-foreground"
             >
-              Transactions
-            </Link>
-            <Link
-              href="/categories"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-alt hover:text-foreground"
-            >
-              Categories
+              Events
             </Link>
             <ThemeToggle />
             <Link

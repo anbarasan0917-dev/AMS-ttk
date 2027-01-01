@@ -4,6 +4,7 @@ export const memberStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 export const categoryTypeSchema = z.enum(["INCOME", "EXPENSE"]);
 export const categoryStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 export const transactionTypeSchema = z.enum(["INCOME", "EXPENSE"]);
+export const eventStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 
 export const createMemberSchema = z.object({
   memberName: z.string().trim().min(1, "Member name is required").max(200),
@@ -34,12 +35,24 @@ export const createTransactionSchema = z.object({
   transactionType: transactionTypeSchema,
   memberId: z.string().trim().min(1).optional().nullable(),
   categoryId: z.string().trim().min(1, "Category is required"),
+  eventId: z.string().trim().min(1).optional().nullable(),
   amount: z.coerce.number().positive("Amount must be greater than zero"),
   description: z.string().trim().max(1000).optional().or(z.literal("")),
   transactionDate: z.coerce.date(),
 });
 
 export const updateTransactionSchema = createTransactionSchema.partial();
+
+export const createEventSchema = z.object({
+  eventName: z.string().trim().min(1, "Event name is required").max(150),
+  description: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+export const updateEventSchema = z.object({
+  eventName: z.string().trim().min(1).max(150).optional(),
+  description: z.string().trim().max(1000).optional().or(z.literal("")),
+  status: eventStatusSchema.optional(),
+});
 
 export const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),

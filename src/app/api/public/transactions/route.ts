@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
     const memberId = searchParams.get("memberId");
     if (memberId) where.memberId = memberId;
 
+    const eventId = searchParams.get("eventId");
+    if (eventId) where.eventId = eventId;
+
     const from = searchParams.get("from");
     const to = searchParams.get("to");
     if (from || to) {
@@ -36,7 +39,7 @@ export async function GET(request: NextRequest) {
       prisma.transaction.findMany({
         where,
         orderBy: { transactionDate: "desc" },
-        include: { member: true, category: true },
+        include: { member: true, category: true, event: true },
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -60,6 +63,7 @@ export async function GET(request: NextRequest) {
             }
           : null,
         category: { id: t.category.id, categoryName: t.category.categoryName },
+        event: t.event ? { id: t.event.id, eventName: t.event.eventName } : null,
       })),
       total,
       page,

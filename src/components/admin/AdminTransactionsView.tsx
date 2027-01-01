@@ -25,10 +25,24 @@ interface CategoriesResponse {
   categories: { id: string; categoryName: string; categoryType: string; status: string }[];
 }
 
-export function AdminTransactionsView({ fixedType, title }: { fixedType?: "INCOME" | "EXPENSE"; title: string }) {
+interface EventsResponse {
+  events: { id: string; eventName: string; status: string }[];
+}
+
+export function AdminTransactionsView({
+  fixedType,
+  title,
+  fixedEventId,
+}: {
+  fixedType?: "INCOME" | "EXPENSE";
+  title: string;
+  /** When set, the list and the add/edit form are locked to this event (used by the admin event detail page). */
+  fixedEventId?: string;
+}) {
   const [search, setSearch] = useState("");
   const [memberId, setMemberId] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [eventId, setEventId] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
@@ -37,12 +51,15 @@ export function AdminTransactionsView({ fixedType, title }: { fixedType?: "INCOM
 
   const { data: membersData } = useSWR<MembersResponse>("/api/admin/members", fetcher);
   const { data: categoriesData } = useSWR<CategoriesResponse>("/api/admin/categories", fetcher);
+  const { data: eventsData } = useSWR<EventsResponse>(fixedEventId ? null : "/api/admin/events", fetcher);
 
   const params = new URLSearchParams({ page: String(page), pageSize: "20" });
   if (fixedType) params.set("type", fixedType);
   if (search) params.set("search", search);
   if (memberId) params.set("memberId", memberId);
   if (categoryId) params.set("categoryId", categoryId);
+  if (fixedEventId) params.set("eventId", fixedEventId);
+  else if (eventId) params.set("eventId", eventId);
   if (from) params.set("from", from);
   if (to) params.set("to", to);
 
@@ -96,6 +113,12 @@ export function AdminTransactionsView({ fixedType, title }: { fixedType?: "INCOM
           <option value="">All categories</option>
           {relevantCategories?.map((c) => <option key={c.id} value={c.id}>{c.categoryName}</option>)}
         </select>
+        {!fixedEventId && (
+          <select value={eventId} onChange={(e) => { setEventId(e.target.value); setPage(1); }} className={`${inputClass} w-auto`}>
+            <option value="">All events</option>
+            {eventsData?.events.map((ev) => <option key={ev.id} value={ev.id}>{ev.eventName}</option>)}
+          </select>
+        )}
         <div className="flex flex-col gap-1">
           <label className="text-xs text-muted">From</label>
           <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className={inputClass} />
@@ -136,9 +159,11 @@ export function AdminTransactionsView({ fixedType, title }: { fixedType?: "INCOM
       <TransactionFormModal
         open={formOpen}
         fixedType={fixedType}
+        fixedEventId={fixedEventId}
         transaction={editingTransaction}
         members={membersData?.members ?? []}
         categories={categoriesData?.categories ?? []}
+        events={eventsData?.events ?? []}
         onClose={() => setFormOpen(false)}
         onSaved={() => { setFormOpen(false); mutate(); }}
       />
@@ -154,17 +179,21 @@ function toDateInputValue(date: string | Date): string {
 function TransactionFormModal({
   open,
   fixedType,
+  fixedEventId,
   transaction,
   members,
   categories,
+  events,
   onClose,
   onSaved,
 }: {
   open: boolean;
   fixedType?: "INCOME" | "EXPENSE";
+  fixedEventId?: string;
   transaction: TransactionRow | null;
   members: { id: string; memberName: string; status: string }[];
   categories: { id: string; categoryName: string; categoryType: string; status: string }[];
+  events: { id: string; eventName: string; status: string }[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -173,6 +202,7 @@ function TransactionFormModal({
   );
   const [memberId, setMemberId] = useState(transaction?.member?.id ?? "");
   const [categoryId, setCategoryId] = useState(transaction?.category.id ?? "");
+  const [eventId, setEventId] = useState(fixedEventId ?? transaction?.event?.id ?? "");
   const [amount, setAmount] = useState(transaction ? String(transaction.amount) : "");
   const [description, setDescription] = useState(transaction?.description ?? "");
   const [transactionDate, setTransactionDate] = useState(
@@ -184,6 +214,7 @@ function TransactionFormModal({
     (c) => c.categoryType === transactionType && (c.status === "ACTIVE" || c.id === categoryId)
   );
   const availableMembers = members.filter((m) => m.status === "ACTIVE" || m.id === memberId);
+  const availableEvents = events.filter((ev) => ev.status === "ACTIVE" || ev.id === eventId);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -193,6 +224,7 @@ function TransactionFormModal({
         transactionType,
         memberId: memberId || null,
         categoryId,
+        eventId: (fixedEventId ?? eventId) || null,
         amount: Number(amount),
         description,
         transactionDate,
@@ -242,6 +274,15 @@ function TransactionFormModal({
             {availableMembers.map((m) => <option key={m.id} value={m.id}>{m.memberName}</option>)}
           </select>
         </div>
+        {!fixedEventId && (
+          <div className="flex flex-col gap-1">
+            <label className={labelClass}>Event (optional)</label>
+            <select value={eventId} onChange={(e) => setEventId(e.target.value)} className={inputClass}>
+              <option value="">No event</option>
+              {availableEvents.map((ev) => <option key={ev.id} value={ev.id}>{ev.eventName}</option>)}
+            </select>
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <label className={labelClass}>Amount (₹) *</label>
           <input
