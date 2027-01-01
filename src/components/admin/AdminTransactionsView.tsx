@@ -95,8 +95,8 @@ export function AdminTransactionsView({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4">
-        <div className="relative flex-1 min-w-45">
+      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto rounded-xl border border-border bg-surface p-4">
+        <div className="relative min-w-45 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
           <input
             value={search}
@@ -105,27 +105,36 @@ export function AdminTransactionsView({
             className={`${inputClass} pl-9`}
           />
         </div>
-        <select value={memberId} onChange={(e) => { setMemberId(e.target.value); setPage(1); }} className={`${inputClass} w-auto`}>
+        <select value={memberId} onChange={(e) => { setMemberId(e.target.value); setPage(1); }} className={`${inputClass} w-auto shrink-0`}>
           <option value="">All members</option>
           {membersData?.members.map((m) => <option key={m.id} value={m.id}>{m.memberName}</option>)}
         </select>
-        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className={`${inputClass} w-auto`}>
+        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} className={`${inputClass} w-auto shrink-0`}>
           <option value="">All categories</option>
           {relevantCategories?.map((c) => <option key={c.id} value={c.id}>{c.categoryName}</option>)}
         </select>
         {!fixedEventId && (
-          <select value={eventId} onChange={(e) => { setEventId(e.target.value); setPage(1); }} className={`${inputClass} w-auto`}>
+          <select value={eventId} onChange={(e) => { setEventId(e.target.value); setPage(1); }} className={`${inputClass} w-auto shrink-0`}>
             <option value="">All events</option>
             {eventsData?.events.map((ev) => <option key={ev.id} value={ev.id}>{ev.eventName}</option>)}
           </select>
         )}
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted">From</label>
-          <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className={inputClass} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted">To</label>
-          <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className={inputClass} />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <input
+            type="date"
+            aria-label="From date"
+            value={from}
+            onChange={(e) => { setFrom(e.target.value); setPage(1); }}
+            className={`${inputClass} w-auto`}
+          />
+          <span className="text-sm text-muted">to</span>
+          <input
+            type="date"
+            aria-label="To date"
+            value={to}
+            onChange={(e) => { setTo(e.target.value); setPage(1); }}
+            className={`${inputClass} w-auto`}
+          />
         </div>
       </div>
 

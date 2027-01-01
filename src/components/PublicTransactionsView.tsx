@@ -49,60 +49,53 @@ export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4">
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted">Type</label>
+      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto rounded-xl border border-border bg-surface p-4">
+        <select
+          aria-label="Type"
+          value={type}
+          onChange={(e) => { setType(e.target.value); setPage(1); }}
+          className="shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+        >
+          <option value="">All types</option>
+          <option value="INCOME">Income</option>
+          <option value="EXPENSE">Expense</option>
+        </select>
+        <select
+          aria-label="Member"
+          value={memberId}
+          onChange={(e) => { setMemberId(e.target.value); setPage(1); }}
+          className="min-w-40 shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+        >
+          <option value="">All members</option>
+          {membersData?.members.map((m) => (
+            <option key={m.id} value={m.id}>{m.memberName}</option>
+          ))}
+        </select>
+        {!fixedEventId && (
           <select
-            value={type}
-            onChange={(e) => { setType(e.target.value); setPage(1); }}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+            aria-label="Event"
+            value={eventId}
+            onChange={(e) => { setEventId(e.target.value); setPage(1); }}
+            className="min-w-40 shrink-0 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
           >
-            <option value="">All</option>
-            <option value="INCOME">Income</option>
-            <option value="EXPENSE">Expense</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted">Member</label>
-          <select
-            value={memberId}
-            onChange={(e) => { setMemberId(e.target.value); setPage(1); }}
-            className="min-w-40 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-          >
-            <option value="">All members</option>
-            {membersData?.members.map((m) => (
-              <option key={m.id} value={m.id}>{m.memberName}</option>
+            <option value="">All events</option>
+            {eventsData?.events.map((ev) => (
+              <option key={ev.id} value={ev.id}>{ev.eventName}</option>
             ))}
           </select>
-        </div>
-        {!fixedEventId && (
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted">Event</label>
-            <select
-              value={eventId}
-              onChange={(e) => { setEventId(e.target.value); setPage(1); }}
-              className="min-w-40 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-            >
-              <option value="">All events</option>
-              {eventsData?.events.map((ev) => (
-                <option key={ev.id} value={ev.id}>{ev.eventName}</option>
-              ))}
-            </select>
-          </div>
         )}
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted">From</label>
+        <div className="flex shrink-0 items-center gap-1.5">
           <input
             type="date"
+            aria-label="From date"
             value={from}
             onChange={(e) => { setFrom(e.target.value); setPage(1); }}
             className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
           />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-muted">To</label>
+          <span className="text-sm text-muted">to</span>
           <input
             type="date"
+            aria-label="To date"
             value={to}
             onChange={(e) => { setTo(e.target.value); setPage(1); }}
             className="rounded-lg border border-border bg-surface px-3 py-2 text-sm"
@@ -111,7 +104,7 @@ export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string
         {(type || memberId || (!fixedEventId && eventId) || from || to) && (
           <button
             onClick={() => { setType(""); setMemberId(""); setEventId(""); setFrom(""); setTo(""); setPage(1); }}
-            className="rounded-lg border border-border px-3 py-2 text-sm text-muted hover:bg-surface-alt"
+            className="shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-muted hover:bg-surface-alt"
           >
             Clear filters
           </button>
