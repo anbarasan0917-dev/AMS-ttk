@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import { Search } from "lucide-react";
 import { fetcher } from "@/lib/fetcher";
 import { TransactionTable, type TransactionRow } from "@/components/TransactionTable";
 import { LoadingState, ErrorState } from "@/components/ui/States";
@@ -22,6 +23,7 @@ interface TransactionsResponse {
 }
 
 export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string }) {
+  const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [memberId, setMemberId] = useState("");
   const [eventId, setEventId] = useState("");
@@ -33,6 +35,7 @@ export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string
   const { data: eventsData } = useSWR<EventsResponse>(fixedEventId ? null : "/api/public/events", fetcher);
 
   const params = new URLSearchParams({ page: String(page), pageSize: "20" });
+  if (search) params.set("search", search);
   if (type) params.set("type", type);
   if (memberId) params.set("memberId", memberId);
   if (fixedEventId) params.set("eventId", fixedEventId);
@@ -50,6 +53,16 @@ export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4">
+        <div className="relative w-36 shrink-0">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
+          <input
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder="Search..."
+            aria-label="Search"
+            className="w-full rounded-lg border border-border bg-surface py-2 pl-9 pr-3 text-sm"
+          />
+        </div>
         <select
           aria-label="Type"
           value={type}
@@ -101,9 +114,9 @@ export function PublicTransactionsView({ fixedEventId }: { fixedEventId?: string
             className="w-36 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
           />
         </div>
-        {(type || memberId || (!fixedEventId && eventId) || from || to) && (
+        {(search || type || memberId || (!fixedEventId && eventId) || from || to) && (
           <button
-            onClick={() => { setType(""); setMemberId(""); setEventId(""); setFrom(""); setTo(""); setPage(1); }}
+            onClick={() => { setSearch(""); setType(""); setMemberId(""); setEventId(""); setFrom(""); setTo(""); setPage(1); }}
             className="shrink-0 rounded-lg border border-border px-3 py-2 text-sm text-muted hover:bg-surface-alt"
           >
             Clear filters

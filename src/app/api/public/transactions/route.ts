@@ -32,6 +32,16 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    const search = searchParams.get("search")?.trim();
+    if (search) {
+      where.OR = [
+        { description: { contains: search, mode: "insensitive" } },
+        { transactionNumber: { contains: search, mode: "insensitive" } },
+        { member: { memberName: { contains: search, mode: "insensitive" } } },
+        { category: { categoryName: { contains: search, mode: "insensitive" } } },
+      ];
+    }
+
     const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
     const pageSize = Math.min(50, Math.max(1, Number(searchParams.get("pageSize") ?? "20")));
 

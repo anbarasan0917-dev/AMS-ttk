@@ -96,7 +96,7 @@ export function AdminTransactionsView({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4">
-        <div className="relative min-w-36 flex-1">
+        <div className="relative w-36 shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
           <input
             value={search}
