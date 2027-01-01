@@ -87,8 +87,8 @@ export default function AdminMembersPage() {
         </button>
       </div>
 
-      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto rounded-xl border border-border bg-surface p-4">
-        <div className="relative min-w-45 flex-1">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4">
+        <div className="relative min-w-36 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
           <input
             value={search}
@@ -102,7 +102,7 @@ export default function AdminMembersPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Status"
-          className={`${inputClass} w-auto shrink-0`}
+          className={`${inputClass} w-36 shrink-0`}
         >
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
